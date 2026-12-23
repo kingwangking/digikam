@@ -1,0 +1,89 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f92a444ac..b937e13e0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -59,7 +59,7 @@ find_package(KF6Config ${KF_DEP_VERSION} REQUIRED)
+ find_package(KF6CoreAddons ${KF_DEP_VERSION} REQUIRED)
+ find_package(KF6I18n ${KF_DEP_VERSION} REQUIRED)
+ find_package(KF6Service ${KF_DEP_VERSION} REQUIRED)
+-find_package(KF6DocTools ${KF_DEP_VERSION})
++#find_package(KF6DocTools ${KF_DEP_VERSION})
+ find_package(KF6Solid ${KF_DEP_VERSION} REQUIRED) # for kio_trash
+ if (NOT ANDROID)
+     find_package(KF6Crash ${KF_DEP_VERSION} REQUIRED)
+@@ -170,7 +170,9 @@ if(BUILD_TESTING)
+     endif()
+ endif()
+ 
+-add_subdirectory(templates)
++if(NOT MSVC)
++    add_subdirectory(templates)
++endif()
+ 
+ # create a Config.cmake and a ConfigVersion.cmake file and install them
+ set(CMAKECONFIG_INSTALL_DIR "${KDE_INSTALL_CMAKEPACKAGEDIR}/KF6KIO")
+
+--- a/src/core/copyjob.cpp
++++ b/src/core/copyjob.cpp
+@@ -2300,7 +2300,13 @@
+             && !nameDisallowed && !tooLargeForDest;
+     };
+     BatchRun run;
+-    for (const CopyInfo &ci : std::as_const(filesToCopy) | std::views::take(KIO::BatchCopyMaxFiles) | std::views::take_while(batchable)) {
++    const int batchMax = std::min<int>(filesToCopy.size(), KIO::BatchCopyMaxFiles);
++    for (int batchI = 0; batchI < batchMax; ++batchI) {
++        const CopyInfo &ci = filesToCopy[batchI];
++        if (!batchable(ci)) {
++            break;
++        }
++
+         ++run.fileCount;
+         if (ci.size != KIO::invalidFilesize) {
+             run.bytes += ci.size;
+@@ -2345,6 +2351,9 @@
+         request.flags |= KIO::BatchCopyFlagOverwrite;
+     }
+     request.files.reserve(run.fileCount);
+-    for (const CopyInfo &ci : std::as_const(filesToCopy) | std::views::take(run.fileCount)) {
++    const int runMax = std::min<int>(filesToCopy.size(), run.fileCount);
++    for (int runI = 0; runI < runMax; ++runI) {
++        const CopyInfo &ci = filesToCopy[runI];
++
+         request.files.append({ci.uSource.toLocalFile(), ci.uDest.toLocalFile()});
+     }
+
+
+--- a/src/core/kcoredirlister.cpp
++++ b/src/core/kcoredirlister.cpp
+@@ -834,9 +834,13 @@
+ 
+         QList<QUrl> &itemUrls = itemUrlsByName[name];
+         while (!itemUrls.isEmpty()) {
+-            const auto matches = std::ranges::equal_range(items, itemUrls.takeFirst(), {}, &KFileItem::url);
+-            if (!matches.empty()) {
+-                return matches.begin();
++            const QUrl matchUrl = itemUrls.takeFirst();
++            const auto matchesBegin = std::lower_bound(items.cbegin(), items.cend(), matchUrl,
++                [](const KFileItem &item, const QUrl &url) { return item.url() < url; });
++            const auto matchesEnd = std::upper_bound(matchesBegin, items.cend(), matchUrl,
++                [](const QUrl &url, const KFileItem &item) { return url < item.url(); });
++            if (matchesBegin != matchesEnd) {
++                return matchesBegin;
+             }
+         }
+         return items.cend();
+@@ -865,9 +869,12 @@
+ 
+             QUrl itemUrl(dir);
+             itemUrl.setPath(Utils::concatPaths(dir.path(), fileName));
+-            const auto matches = std::ranges::equal_range(std::as_const(dirItem->lstItems), itemUrl, {}, &KFileItem::url);
++            const auto matchesBegin = std::lower_bound(dirItem->lstItems.cbegin(), dirItem->lstItems.cend(), itemUrl,
++                [](const KFileItem &item, const QUrl &url) { return item.url() < url; });
++            const auto matchesEnd = std::upper_bound(matchesBegin, dirItem->lstItems.cend(), itemUrl,
++                [](const QUrl &url, const KFileItem &item) { return url < item.url(); });
+             // Not at its own URL, usually because the item has a UDS_URL or is removed already
+-            const auto dirItemIt = matches.empty() ? findItemByName(dirItem, fileName) : matches.begin();
++            const auto dirItemIt = matchesBegin == matchesEnd ? findItemByName(dirItem, fileName) : matchesBegin;
+             if (dirItemIt != dirItem->lstItems.cend()) {
+                 const KFileItem fileitem = *dirItemIt;
+                 removedItemsByDir[dir].append(fileitem);

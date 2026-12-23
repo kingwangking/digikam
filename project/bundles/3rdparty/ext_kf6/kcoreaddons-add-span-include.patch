@@ -1,0 +1,18 @@
+# Add the missing <span> include to ksafestringerror.cpp: the file uses
+# std::span since KCoreAddons 6.28 but only compiles with toolchains whose
+# headers pull <span> transitively, such as the GNU compiler with a recent
+# libstdc++. With Clang 14 and the libstdc++ 11 headers of Ubuntu 22.04 the
+# compilation fails with "no member named 'span' in namespace 'std'".
+#
+# SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
+
+--- a/src/lib/util/ksafestringerror.cpp
++++ b/src/lib/util/ksafestringerror.cpp
+@@ -5,6 +5,7 @@
+ 
+ #include <algorithm>
+ #include <array>
++#include <span>
+ 
+ #include "kcoreaddons_debug.h"
+

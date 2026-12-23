@@ -1,0 +1,217 @@
+# Replace the C++23 <format> header, which needs libstdc++ 13, with a small
+# compatible implementation: the probers only use it for their status
+# outputs, with simple format specifications.
+#
+# SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
+
+--- /dev/null
++++ b/src/probers/format_compat.h
+@@ -0,0 +1,99 @@
++#ifndef KCODECS_PROBERS_FORMAT_COMPAT_H
++#define KCODECS_PROBERS_FORMAT_COMPAT_H
++
++// Minimal std::format replacement for the probers status outputs, for
++// toolchains without the C++23 <format> header (libstdc++ >= 13): only the
++// format specifications used by this source tree are supported, which is
++// "{}" (stream the argument), "{:N.Mf}" and "{:.Mf}" (fixed floating point
++// numbers), and "{:0N}" (zero padded integers). The status outputs are
++// debug helpers: the formatting stays close enough for that purpose.
++
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <sstream>
++#include <string>
++#include <type_traits>
++#include <utility>
++
++namespace std
++{
++
++template<typename T>
++inline string kcodecs_format_stream(const T &value)
++{
++    ostringstream stream;
++    stream << value;
++    return stream.str();
++}
++
++template<typename T>
++inline double kcodecs_format_number(const T &value)
++{
++    if constexpr (is_arithmetic<T>::value) {
++        return static_cast<double>(value);
++    } else {
++        return 0.0;
++    }
++}
++
++inline void kcodecs_format_fixed(ostringstream &stream, double value, int width, int precision)
++{
++    stream.setf(ios_base::fixed, ios_base::floatfield);
++    stream.precision(precision);
++    if (width > 0) {
++        stream.width(width);
++    }
++    stream << value;
++}
++
++inline void kcodecs_format_padded(ostringstream &stream, const string &text, int width)
++{
++    char fmt[16];
++    snprintf(fmt, sizeof(fmt), "%%0%dd", width);
++    char buffer[64];
++    snprintf(buffer, sizeof(buffer), fmt, atoi(text.c_str()));
++    stream << buffer;
++}
++
++template<typename... Args>
++inline string format(const char *fmt, Args &&...args)
++{
++    const pair<string, double> pieces[] = {make_pair(kcodecs_format_stream(args), kcodecs_format_number(args))...};
++    size_t index = 0;
++    string result;
++    while (*fmt != '\0') {
++        if (*fmt == '{') {
++            const char *end = strchr(fmt, '}');
++            if (end != nullptr) {
++                const char *colon = strchr(fmt, ':');
++                if (colon != nullptr && colon < end) {
++                    const string spec(colon + 1, end);
++                    ostringstream stream;
++                    if (spec.find('f') != string::npos) {
++                        const size_t dot = spec.find('.');
++                        const int precision = dot != string::npos ? atoi(spec.c_str() + dot + 1) : 6;
++                        const int width = dot != string::npos ? atoi(string(fmt + 1, colon).c_str()) : 0;
++                        kcodecs_format_fixed(stream, pieces[index].second, width, precision);
++                    } else if (!spec.empty() && spec[0] == '0') {
++                        kcodecs_format_padded(stream, pieces[index].first, atoi(spec.c_str()));
++                    } else {
++                        stream << pieces[index].first;
++                    }
++                    result += stream.str();
++                } else {
++                    result += pieces[index].first;
++                }
++                ++index;
++                fmt = end + 1;
++                continue;
++            }
++        }
++        result += *fmt++;
++    }
++    return result;
++}
++
++} // namespace std
++
++#endif // KCODECS_PROBERS_FORMAT_COMPAT_H
+
+--- a/src/probers/nsCharSetProber.cpp
++++ b/src/probers/nsCharSetProber.cpp
+@@ -11 +11 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/CharacterStatistics.cpp
++++ b/src/probers/CharacterStatistics.cpp
+@@ -9 +9 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsEUCKRProber.cpp
++++ b/src/probers/nsEUCKRProber.cpp
+@@ -10 +10 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/CharDistribution.cpp
++++ b/src/probers/CharDistribution.cpp
+@@ -14 +14 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsBig5Prober.cpp
++++ b/src/probers/nsBig5Prober.cpp
+@@ -10 +10 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsGB2312Prober.cpp
++++ b/src/probers/nsGB2312Prober.cpp
+@@ -10 +10 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsSBCSGroupProber.cpp
++++ b/src/probers/nsSBCSGroupProber.cpp
+@@ -12 +12 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsSJISProber.cpp
++++ b/src/probers/nsSJISProber.cpp
+@@ -15 +15 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsMBCSGroupProber.cpp
++++ b/src/probers/nsMBCSGroupProber.cpp
+@@ -15 +15 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsLatin1Prober.cpp
++++ b/src/probers/nsLatin1Prober.cpp
+@@ -10 +10 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/JpCntx.cpp
++++ b/src/probers/JpCntx.cpp
+@@ -9 +9 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsHebrewProber.cpp
++++ b/src/probers/nsHebrewProber.cpp
+@@ -10 +10 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsEUCJPProber.cpp
++++ b/src/probers/nsEUCJPProber.cpp
+@@ -15 +15 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsUniversalDetector.cpp
++++ b/src/probers/nsUniversalDetector.cpp
+@@ -17 +17 @@
+-#include <format>
++#include "format_compat.h"
+
+--- a/src/probers/nsSBCharSetProber.cpp
++++ b/src/probers/nsSBCharSetProber.cpp
+@@ -9 +9 @@
+-#include <format>
++#include "format_compat.h"
+--- a/src/probers/CharacterStatistics.h
++++ b/src/probers/CharacterStatistics.h
+@@ -10,3 +10,4 @@
+ #include <algorithm>
++#include <span>
+ 
+ #include <QDebug>
+
+--- a/src/probers/CharacterStatistics.cpp
++++ b/src/probers/CharacterStatistics.cpp
+@@ -57,7 +57,7 @@
+ static_assert([]() {
+     kencodingprober::CharacterStats s;
+     return s.counts;
+-}() == std::array<CharacterStats::CCounts, 4>({{}, {}, {}, {}}));
++}() == std::array<CharacterStats::CCounts, 4>{});
+ static_assert([]() {
+     kencodingprober::CharacterStats s;
+     gatherStats(std::array<uint8_t, 2>{1, 2}, s, 0);

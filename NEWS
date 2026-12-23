@@ -1,0 +1,597 @@
+digiKam 9.3.0 - Release date: 2027-03-xx
+
+*****************************************************************************************************
+NEW FEATURES:
+
+Bundles component versions:
+
+(*): Updated compared to previous digiKam release.
+
+| Bundles       | Qt         | KDE        | (lib)MariaDB | OpenCV   | FFmpeg    | Heif       | ExifTool  | Exiv2      | G'Mic-Qt  | LibRaw       | Llama.cpp | Build Environment   |
+|---------------|------------|------------|--------------|----------|-----------|------------|-----------|------------|-----------|--------------|-----------|---------------------|
+| Windows Qt6   | 6.11.3 (*) | 6.33.0 (*) | 3.4.8 (*)    | 4.12     | 9.0.2 (*) | 1.23.5 (*) | 13.69 (*) | 0.28.9 (*) | 4.0.3 (*) | 20261222 (*) | 1.1.1     | Windows 11 + VCPKG  |
+| AppImage Qt6  | 6.12.1 (*) | 6.33.0 (*) | 10.06.23     | 4.14 (*) | 9.1.0 (*) | 1.23.7 (*) | 13.69 (*) | 0.28.9 (*) | 4.0.3 (*) | 20261222 (*) | 1.1.1     | XUbuntu 22.04       |
+| macOS Intel   | 6.11.2 (*) | 6.33.0 (*) | 10.11.18     | 4.14 (*) | 8.1.2 (*) | 1.23.4 (*) | 13.69 (*) | 0.28.9 (*) | 4.0.3 (*) | 20261222 (*) | 1.1.1     | Sequoia + Macports  |
+| macOS Silicon | 6.11.2 (*) | 6.33.0 (*) | 10.11.18     | 4.14 (*) | 8.1.2 (*) | 1.23.4 (*) | 13.69 (*) | 0.28.9 (*) | 4.0.3 (*) | 20261222 (*) | 1.1.1     | Tathoe   + Macports |
+
+Item View  : Support copying and pasting item properties (rating, color/pick labels,
+             date and time, tags, captions/titles, and metadata template) between images.
+Item View  : Selective Paste Properties dialog to choose which attributes to apply.
+Item View  : Dedicated "Copy Properties as Text" action (Ctrl+Shift+C / Ctrl+Shift+V).
+Item View  : Drag & drop property assignment onto images and album folders.
+Item View  : Support copying and pasting file metadata (EXIF, IPTC, and XMP) between images.
+Item View  : Selective Paste Metadata dialog with descriptive whitelist filtering and container synchronization.
+Item View  : Drag & drop metadata assignment onto images and album folders ("Assign Metadata Here...").
+Item View  : Reorganized "Advanced Clipboard" context submenu with formatted text clipboard export.
+Database   : Add remote PostgreSQL database backend support (experimental).
+Doc        : Add online documentation Russian and Catalan-Valencia translations.
+Color Mgmt : Add Wayland compositor-managed color profile support to avoid double conversions, update
+             Color Management settings feedback, and fix X11/colord display profile fallback handling.
+Import     : Add support of Native API to handle camera and scanner devices under Windows and macOS (WPD-PTP and ImageCaptureCore). Gphoto2 and Sane are not usable under these plateforms.
+RawEngine  : New supported cameras (35 added, 1322 total), including Nikon NEF/HE* RAW formats:
+             Canon EOS C50, EOS R6 Mark III, PowerShot V1
+             FujiFilm GFX 100RF, X-E5, X-M5, X-T30 III
+             Google Pixel 10, Pixel 10 Pro XL
+             Nikon Coolpix P1100, Z-5 II, Z-50 II, Z-6 III, Z-8, Z-9, Z-f, Z-R
+             Olympus OM-3, OM-5 Mark II
+             Panasonic DC-G100 / G110/ G110D, DC-G90 / G95 / G91 / G99/ G97/ G95D/ G99D/ G99M2, DC-S1 II (DC-S1M2), DC-S1 IIE (DC-S1M2ES), DC-S1R MkII, DC-S5 MkII/S5 MkII(X), DC-ZS80, DC-TZ95 / TZ96 / TZ97/ ZS80D/ TZ95D/ TX96D/ ZS99/ TZ99
+             Ricoh GR IV
+             Sigma BF
+             Sony DSC-RX100 VIIA, DSC-RX1R III, ILCE-6100A, ILCE-6400A, ILCE-7RM6 (A7R VI), ILME-FX2
+             Xiaomi 15 Ultra (25010PN30G)
+Plugins    : New tool to export items as a LibreOffice Impress document.
+Plugins    : Facebook and Rajce tools are back.
+Plugins    : New tool to edit video (trim/rotate/transcode).
+
+*****************************************************************************************************
+
+MERGE-REQUEST
+
+digiKam Core [https://invent.kde.org/graphics/digikam/-/merge_requests/]:
+
+001 --> 429 - Fix quadratic selection work freezing the table view.
+002 --> 473 - Add PostgreSQL support as a database engine.
+003 --> 518 - Copy and paste item properties between images.
+004 --> 523 - Switch the Requirements and Documentation tabs with the backend type.
+005 --> 524 - Implement Copy Metadata feature and consolidate context menu entries.
+006 --> 526 - Fix show platform-native shortcut text in rating, pick and color label hints.
+007 --> 527 - Fix cmake reporting of PIM libraries.
+008 --> 528 - ContextMenuHelper: rename context submenu to Advanced Clipboard.
+009 --> 529 - Make KWallet optional for the Immich web-service plugin.
+010 --> 530 - ICC: Add Wayland compositor-managed mode and colord fallback.
+011 --> 531 - Fix check-state restoration crash for late-inserted tags.
+012 --> 532 - Fix pending-state cleanup crash for late-removed albums.
+013 --> 533 - Loadingcache_utest: replace timed QSignalSpy waits with ThumbnailImageCatcher.
+014 --> 534 - Restore partially checked albums on late insertion.
+015 --> 535 - Wrap color label tooltip line to respect 120-column coding style.
+016 --> 536 - Regroup similarity results after moving images.
+017 --> 537 - Fix sub-second values losing their leading zeros.
+018 --> 538 - Pin saved album selection restoration behavior with tests.
+019 --> 539 - Avoid duplicate check-state notifications when restoring saved selections.
+020 --> 540 - Faces: fix face entries with an invalid region.
+021 --> 541 - Fix Timeline and Dates views when an item has no date.
+022 --> 542 - Add test coverage for sidebar tag-filter check-state restoration.
+023 --> 543 - Faces: don't delete other faces when removing one without a value.
+024 --> 544 - Fix HEIC drops in Similarity search.
+025 --> 545 - Tableview: restore saved selection in one select() call per model.
+026 --> 546 - Tableview: batch selection sync of incrementally inserted rows.
+027 --> 547 - Revert "Fix Timeline and Dates views when an item has no date".
+028 --> 548 - Immich: never block on the wallet & allow config-file key storage.
+029 --> 549 - AppImage: Add native Wayland support and bundle Wayland runtime dependencies.
+030 --> 551 - Tableview: select whole rows on current transfer; confine columns to row-handle helpers.
+031 --> 552 - Tableview: resolve restored selection ids in one model walk.
+032 --> 553 - Feature: Add album-tree restrictions to duplicate searches.
+033 --> 555 - Tableview: avoid quadratic selection scans in count, map and snapshot.
+034 --> 556 - Don't crash on Auto-Rotate when the model cannot be loaded.
+035 --> 557 - Database: fix two PostgreSQL regressions in the face and similarity schemas.
+036 --> 558 - Find unknown and suggested faces when scanning a tag.
+037 --> 559 - Only clone the test data when git-lfs is available.
+038 --> 560 - Export TrackPoint::EarlierThan.
+039 --> 561 - Show translated month names in the Dates view
+040 --> 562 - Remove obsolete Windows Exiv2 Brotli patch.
+041 --> 563 - Tableview: batch multi-row inserts into one notification.
+042 --> 564 - ICC: Implement Wayland wp_color_manager_v1 surface color management.
+043 --> 566 - Update vendored libpgf to upstream master (7.26.50 series).
+044 --> 567 - Add configurable shortcuts for People face actions.
+045 --> 568 - Tableview: drop the nested reset around sort() in slotResortModel.
+046 --> 569 - Fix PGF file access on Windows.
+047 --> 570 - Config header: drop the dead LIBEXEC_INSTALL_DIR define.
+048 --> 571 - Install marble geodata to the relative data dir.
+049 --> 572 - Select the next group after deleting a whole duplicate group.
+050 --> 573 - Install the digikam data files to the relative data dir.
+051 --> 574 - Install helper scripts and manpages to the relative bin and man dirs.
+052 --> 576 - Stop waiting forever when ExifTool exits during a command.
+053 --> 577 - Make the installed `DigikamPluginConfig.cmake` relocatable.
+054 --> 578 - Install the icons to the relative icon dir.
+055 --> 579 - Read MWG face regions that follow a region without a name.
+056 --> 580 - Embed digikam icons as a qrc theme instead of installing them.
+057 --> 581 - Keep the English UI language when setting up Exiv2 translations.
+058 --> 583 - Immich: migrate deprecated api calls.
+059 --> 584 - Immich: import load thumbnails at scrollbar position.
+060 --> 585 - Embed small runtime data sets as Qt resources.
+061 --> 586 - Bind Exiv2 translations to a locale dir that holds exiv2.mo.
+062 --> 587 - Fix multithreading data races and cache contention in NRFilter.
+063 --> 588 - Embed bundled ICC profiles as Qt resources.
+064 --> 589 - BlurFilter: carry both box windows instead of rebuilding them per pixel.
+065 --> 590 - Hardware: let moc see the macOS-only classes so digikamcore links.
+066 --> 591 - Fix stale thumbnails and preview crashes after external moves.
+067 --> 593 - Video: show the media player video with a QML VideoOutput.
+068 --> 
+069 --> 
+070 --> 
+071 --> 
+072 --> 
+073 --> 
+074 --> 
+075 --> 
+076 --> 
+077 --> 
+078 --> 
+079 --> 
+080 --> 
+081 --> 
+082 --> 
+083 --> 
+084 --> 
+085 --> 
+086 --> 
+087 --> 
+088 --> 
+089 --> 
+090 --> 
+091 --> 
+092 --> 
+093 --> 
+094 --> 
+095 --> 
+096 --> 
+097 --> 
+098 --> 
+099 --> 
+100 --> 
+
+Online-Documentation [https://invent.kde.org/documentation/digikam-doc/-/merge_requests]:
+
+001 --> 089 - Document copy/paste and drag & drop item properties feature.
+002 --> 090 - Add the PostgreSQL database backend section.
+003 --> 091 - Document copy/paste file metadata feature.
+004 --> 092 - Move copy/paste documentation to Image View chapter and rename to Advanced Clipboard.
+005 --> 094 - Document the new Exif sub-second fields.
+006 --> 095 - Document unusable face regions in the People view.
+007 --> 096 - Color Management: Document Wayland compositor support and automatic monitor profile detection.
+008 --> 097 - Immich: state minimum server version 3.2.
+009 --> 
+010 --> 
+011 --> 
+012 --> 
+013 --> 
+014 --> 
+015 --> 
+
+Web-Site [https://invent.kde.org/websites/digikam-org/-/merge_requests]:
+
+001 --> 016 - Add the PostgreSQL cmake option to the compile-from-git page
+002 --> 017 - download/git: Document optional Wayland color management dependencies.
+003 --> 
+004 --> 
+005 --> 
+006 --> 
+007 --> 
+008 --> 
+009 --> 
+010 --> 
+
+*****************************************************************************************************
+
+BUGFIXES [https://bugs.kde.org/show_bug.cgi?id=]:
+
+001 --> 155384 - Easily copy properties from one image to another one.
+002 --> 139441 - Wish: Copy tags as strings.
+003 --> 259193 - Easily copy tags to several images.
+004 --> 351934 - Copy captions and tags to other images.
+005 --> 394589 - Allow copying geotags from one image to another.
+006 --> 407587 - Allow copy-pasting of tags between photos.
+007 --> 430568 - Allow assigning tags by right-clicking on photo.
+008 --> 464371 - Copy and paste tags from thumbnail.
+009 --> 127321 - Allow to use another database backends such as PostgreSQL through QtSQL plugin.
+010 --> 134594 - Independent database backend support for increased usability (MySQL/PostgreSQL etc).
+011 --> 509267 - Add PostgreSQL support as external database backend in digiKam.
+012 --> 206416 - MYSQL support for multiuser.
+013 --> 414117 - Full screen cannot close Image Editor by clicking Close Editor.
+014 --> 469671 - problems with full-screen mode.
+015 --> 529585 - Channel Mixer > Output Channel toggles to Red when working in Green or Blue.
+016 --> 529250 - UI freezes for seconds when selecting/displaying an image while DatesJob runs.
+017 --> 173120 - Copy and paste file metadata between images.
+018 --> 221250 - Copy/paste metadata from one picture to other(s).
+019 --> 367970 - Copy EXIF/IPTC metadata to another file.
+020 --> 382001 - Copy and paste EXIF data.
+021 --> 405148 - Copy metadata to multiple pictures.
+022 --> 528125 - Crash when trying to use image editor.
+023 --> 418376 - Exiting from fullscreen causes slight flicker.
+024 --> 469373 - Main window got stuck in Full Screen mode.
+025 --> 279474 - Add keyboard shortcuts to copy & paste GPS info between items.
+026 --> 529588 - Missing 9.2 source tarball.
+027 --> 529560 - Immich plugin missing from windows install of 9.2.0.
+028 --> 529645 - Missing jxl support.
+029 --> 527427 - Automatic AI tagging in digiKam 9.2.0 creates English keywords even though German translation is configured.
+030 --> 527829 - Auto Tags translation to German does not work.
+031 --> 528891 - Auto-tags, incorrect language.
+032 --> 528834 - Exif.Photo.SubSecondTimeOriginal Should Be Text Not Integer.
+033 --> 529723 - Similarity duplicate results keep stale album sections after Move to Album.
+034 --> 529547 - XMP files are not being read/written.
+035 --> 527716 - Zero-size face regions.
+036 --> 529836 - Generic_Immich_Plugin.dll is missing from official Windows 9.2.0 packages.
+037 --> 529824 - There are no image previews. They don’t load in any module (only thumbnails).
+038 --> 529775 - Cannot load any image in previewer or editor.
+039 --> 526969 - Time line view not working if 'creationDate' contains NULL entries.
+040 --> 529616 - 9.2.0 does not start on macOS 12.7.6 Intel.
+041 --> 529853 - 9.2.0 crashes on launch on intel x86_64.
+042 --> 529675 - Font text stays dark when using dark themes.
+043 --> 500812 - Some texts in the application's first launch windows are unreadable.
+044 --> 529586 - Menu text illegible.
+045 --> 502456 - Breeze Dark: icons don't show.
+046 --> 519017 - Theme dark mode follows timing but not the intent of OS settings.
+047 --> 529561 - Design colors way off and language switch not working.
+048 --> 529831 - Language and Layout settings.
+049 --> 529687 - UI doesn't show up properly on Windows, text is light on a light background.
+050 --> 523496 - Readability.
+051 --> 529600 - Update Removes Themes.
+052 --> 527497 - macOS: allow user-installed icon themes and color schemes (search ~/Library/Application Support).
+053 --> 529850 - Strange icons on MacOS.
+054 --> 477857 - Some subtitles are too dark in dark themes.
+055 --> 492823 - All Digikam-specific themes use Breeze Light color scheme for titlebar rather than a theme-matching color scheme.
+056 --> 524728 - Same Icons In Tag Listing Are Different Colors.
+057 --> 517650 - Opening files with color management enabled logs "ICM Wayland: invalid screen number.
+058 --> 525056 - Unable to drag and drop HEIC files to the "Similar Images" tool on Windows.
+059 --> 530000 - Batch Queue Manager: digiKam crashes when Auto-Rotate runs and the orientation model is not installed.
+060 --> 502146 - Font settings summarized in one tab.
+061 --> 477631 - digiKam cannot decode Nikon Z8/Z9 NEF images in the HE/HE* formats.
+062 --> 477467 - digiKam 8.1 Image Editor could not interpret a Nikon Z9 NEF file.
+063 --> 520803 - BQM User Shell Script that invokes ImageMagick cannot process JPEG images by default.
+064 --> 530084 - Menus displayed in white text on a grey background.
+065 --> 501259 - AppImage lacks Qt Wayland support libraries.
+066 --> 393416 - Can't import pictures on MacOS High Sierra from SD card or camera.
+067 --> 526198 - Port the import backend to the Apple::ImageCaptureCore API.
+068 --> 524054 - Cannot import from camera in digiKam 9.1.
+069 --> 519993 - digiKam Fails to recognize the camera.
+070 --> 523198 - Different behaviour import-Add Images versus dragging the files into an album.
+071 --> 509122 - No way to refresh importable source without reloading digiKam.
+072 --> 505961 - Import from camera does not work.
+073 --> 396115 - Import USB Storage Devices unable to use in MacOS High Sierra 10.13.5.
+074 --> 441170 - SD Card not detected.
+075 --> 503009 - digiKam fails to detect imported photos on `add image`.
+076 --> 528965 - Faces Under Unknown Tag Not Processed for Face Recognition.
+077 --> 524943 - Chinese Version - Month texts in English.
+078 --> 464359 - Add keyboard shortcuts for the Face tagging options.
+079 --> 509272 - Allow to manage Face Tags with keyboard shortcuts.
+080 --> 507189 - Create shortcuts for People actions.
+081 --> 391745 - Add keyboard shortcut for last used tool/tag.
+082 --> 388137 - Camera not found by digiKam under Windows.
+083 --> 416392 - Does not recognice Canon EOS 50D as well as Powershot G10 under Win 64.
+084 --> 442823 - I can't import from samsung note 10+.
+085 --> 501913 - Unable to add camera.
+086 --> 428634 - Camera EOS 5D Mark III does not connect with Digikam either manually or automatically under Windows10.
+087 --> 495691 - Application is missing "Auto-Detect" for configuring camera (Pixel 7 Pro in PTP mode), and manually configuring isn't working.
+088 --> 463578 - Unable to setup Camera-import for Devices which show up without Drive letter in Explorer.
+089 --> 461231 - Import Cameras impossible on Windows.
+090 --> 473445 - Import does not recognize iPhone.
+091 --> 412466 - Suggestion: Import from a camera under Windows using WIA interface.
+092 --> 431107 - Import USB-Storage and Card reader greyed out and not usable.
+093 --> 433588 - Not recognizing memory card from card reader.
+094 --> 447861 - Fails to download from Memory Stick Reader DMC-TZ70.
+095 --> 398166 - Import from camera doesn't find path.
+096 --> 379970 - When manually adding digital camera on Windows 10, camera is not detected and photos cannot be imported.
+097 --> 462225 - Import Cameras impossible on Windows.
+098 --> 398061 - Missing auto-detect button in digiKam.
+099 --> 486256 - Android Sumsung A13 not detected.
+100 --> 478003 - Import camera doesn't recognize MTP connected android phone.
+101 --> 381729 - Removable Hard Drives seen as local.
+102 --> 530258 - Thumbnails Tool Tips.
+103 --> 530210 - The fonts for the main app's menu and toolbar have low/no visibility with dark themes.
+104 --> 530260 - Scan for new items hangs forever if the ExifTool process exits while a command is pending.
+104 --> 530388 - AVIF thumbnails fail to decode in Qt6 AppImage even though kimg_avif plugin loads.
+105 --> 515544 - Logs show ICM Wayland: cannot dial with the colord service: "The name is not activatable".
+106 --> 510795 - Support for Wayland color management protocol.
+107 --> 473449 - Duplicate search restriction is sometimes ignored.
+108 --> 530379 - Similarities tab will not let me select an album.
+109 --> 522660 - Removing all hits in a Similarity 'entry' loses index in the Duplicates Ref Images list.
+110 --> 529959 - Change Language does not work.
+111 --> 528082 - Windows 11 26H2 blocks the launching of digiKam via the "Smart App Control": create a self signed bundle.
+112 --> 529587 - Avif image viewers are not present on windows 9.2+ (incl. weekly).
+113 --> 501259 - AppImage lacks Qt Wayland support libraries.
+114 --> 530323 - Some MWG faces are ignored if there are unnamed faces present.
+115 --> 516758 - Input Methods (IM) are not supported in Appimage.
+116 --> 530566 - When using Plugin-WebService-SmugMug to export images to Smug Mug, only the first 50 folders(albums) are shown.
+117 --> 526641 - Deletion of all instances of found duplicates fails to index to the next group/pair in the Duplicates list.
+118 --> 527346 - Albums (and items) can not be sorted in 'ascending' order.
+119 --> 092050 - New tool to export images to LibreOffice.org Impress presentation.
+120 --> 530605 - Immich plugin missing from official digiKam 9.2.0 Linux AppImage.
+121 --> 522351 - Appimage process crashes on startup.
+122 --> 519033 - digiKam not detecting NVIDIA GPU.
+123 --> 441024 - Scroll-wheel on graphics table doesn't work: integrate Qt tablet plugin in AppImage bundle.
+124 --> 510972 - AppImage packaging: no icon, not possible to pin to the dock, named as showfoto instead of digiKam.
+125 --> 530648 - Regression since 9.1.0: Multi-line ASCII Exif.Photo.UserComment (and XMP-exif:UserComment in MP4 videos) is truncated at first newline, causing data loss on write-back.
+126 --> 298135 - Fails to import from facebook.
+127 --> 254037 - Try to import friend's facebook album, only 'Profile pictures' album visible.
+128 --> 268325 - Export to facebook wrong album.
+129 --> 347452 - Facebook export does not work any more -- authentication problem.
+130 --> 361699 - Unable to import from Facebook, does nothing.
+131 --> 320935 - Trying to send a picture from host application to facebook.
+132 --> 320626 - Export to Facebook tool crashes when exporting to Facebook.
+133 --> 276627 - Facebook Call Failed: Application has been deleted.
+134 --> 309916 - Warn end-user about actions around metadata.
+135 --> 318967 - Export photos to Facebook open Firefox but the link is OK only for 1 or 2 seconds.
+136 --> 365015 - Unable to import facebook albums and photos.
+137 --> 319573 - Facebook Application Authorization not working.
+138 --> 396976 - Facebook plugin cannot auth to post.
+139 --> 395203 - Unable to connect to Facebook due to app settings.
+140 --> 309179 - Facebook tool crash.
+141 --> 255053 - Export to Facebook can't upload to existing albums.
+142 --> 316436 - Allow to export local albums to albums of a Community FaceBook Page.
+143 --> 305811 - Crashed when uploading photo to facebook.
+144 --> 182838 - Facebook tool does not work any more.
+145 --> 530658 - digiKam start up no access to the drive with the database.
+146 --> 530606 - Exiv2 tag names not translated when ~/.local/share/locale exists.
+147 --> 388137 - Camera not found by digiKam under Windows.
+148 --> 530219 - UI Glitches with Widget style "Breeze" or "Windows11".
+149 --> 512812 - Modify font size and color for tags on full screen view.
+150 --> 530701 - Database permissions shown in documentation too broad.
+151 --> 526534 - Error handling in export - server replied with status code 409".
+152 --> 529754 - Similarity database: cannot process schema initialization.
+153 --> 527903 - During initial setup on macOS, choosing "Mysql Internal" fails with "Could not start MariaDB database initializer".
+154 --> 514942 - The windows position is reset to (0,0) in the state file in 9.0.0.
+155 --> 487915 - Unclear from the documentation: What does "Sync XMP Creation Date" do?
+156 --> 492168 - Usage of icon in Maps Views (right tools bar).
+157 --> 464853 - Adding new Keyword results in error (similar keyword exists) - Add recommendation in online doc about strings encoding support in Mariadb.
+158 --> 478541 - Add more details about the localization after installing application in a different language but used in another one.
+159 --> 478196 - Add a note in online documentation about the items icon-view information not visible if thumbnails size is small.
+160 --> 436910 - Online doc: add explanations about time-stamp limits supported by file date in TimeAdjust plugin.
+161 --> 470693 - Online doc: Improve description of geo-location features.
+162 --> 388070 - Online doc: add annotation about the migrating database do not copy all database files at new place.
+163 --> 288463 - Hyphen-used-as-minus-sign cleanup_digikamdb.1 digitaglinktree.1 [patch].
+164 --> 321242 - Searching for "Dsc" provides hits with "DSC"- digiKam is NOT context sensitive.
+165 --> 530709 - The standard search function in digiKam 9.2.0 returns no results when using a MariaDB 13.1.2 database.
+166 --> 530698 - Pending metadata sync writes orphaned XMP sidecars to old folder after moving images or videos.
+167 --> 526037 - No function.
+168 --> 497491 - Feature Request: Option to Rebuild Face Recognition Model from User-Tagged Data.
+169 --> 417503 - Option to Show Photos in Offline Network Collections.
+170 --> 398467 - Add New Video Edit Plugin For Basic Fixes.
+171 --> 187498 - New tool to rotate video files.
+172 --> 374799 - Feature request - ability to convert video files.
+173 --> 226293 - Allow to convert a video before to export by e-mail.
+174 --> 494485 - File move out of Digikam to an external folder does not update the view (doesnt remove thumbnail from album).
+175 --> 492060 - Choppy playback with 4k and above video files.
+176 --> 492922 - Videos show with ~5fps at 200% CPU, while same video on VLC is absolutely smooth.
+177 --> 502926 - Translate digiKam online documentation in Catalan (Valencian) Language (CA-VA).
+178 --> 
+179 --> 
+180 --> 
+181 --> 
+182 --> 
+183 --> 
+184 --> 
+185 --> 
+186 --> 
+187 --> 
+188 --> 
+189 --> 
+190 --> 
+191 --> 
+192 --> 
+193 --> 
+194 --> 
+195 --> 
+196 --> 
+197 --> 
+198 --> 
+199 --> 
+200 --> 
+201 --> 
+202 --> 
+203 --> 
+204 --> 
+205 --> 
+206 --> 
+207 --> 
+208 --> 
+209 --> 
+210 --> 
+211 --> 
+212 --> 
+213 --> 
+214 --> 
+215 --> 
+216 --> 
+217 --> 
+218 --> 
+219 --> 
+220 --> 
+221 --> 
+222 --> 
+223 --> 
+224 --> 
+225 --> 
+226 --> 
+227 --> 
+228 --> 
+229 --> 
+230 --> 
+231 --> 
+232 --> 
+233 --> 
+234 --> 
+235 --> 
+236 --> 
+237 --> 
+238 --> 
+239 --> 
+240 --> 
+241 --> 
+242 --> 
+243 --> 
+244 --> 
+245 --> 
+246 --> 
+247 --> 
+248 --> 
+249 --> 
+250 --> 
+251 --> 
+252 --> 
+253 --> 
+254 --> 
+255 --> 
+256 --> 
+257 --> 
+258 --> 
+259 --> 
+260 --> 
+261 --> 
+262 --> 
+263 --> 
+264 --> 
+265 --> 
+266 --> 
+267 --> 
+268 --> 
+269 --> 
+270 --> 
+271 --> 
+272 --> 
+273 --> 
+274 --> 
+275 --> 
+276 --> 
+277 --> 
+278 --> 
+279 --> 
+280 --> 
+281 --> 
+282 --> 
+283 --> 
+284 --> 
+285 --> 
+286 --> 
+287 --> 
+288 --> 
+289 --> 
+290 --> 
+291 --> 
+292 --> 
+293 --> 
+294 --> 
+295 --> 
+296 --> 
+297 --> 
+298 --> 
+299 --> 
+300 --> 
+301 --> 
+302 --> 
+303 --> 
+304 --> 
+305 --> 
+306 --> 
+307 --> 
+308 --> 
+309 --> 
+310 --> 
+311 --> 
+312 --> 
+313 --> 
+314 --> 
+315 --> 
+316 --> 
+317 --> 
+318 --> 
+319 --> 
+320 --> 
+321 --> 
+322 --> 
+323 --> 
+324 --> 
+325 --> 
+326 --> 
+327 --> 
+328 --> 
+329 --> 
+330 --> 
+331 --> 
+332 --> 
+333 --> 
+334 --> 
+335 --> 
+336 --> 
+337 --> 
+338 --> 
+339 --> 
+340 --> 
+341 --> 
+342 --> 
+343 --> 
+344 --> 
+345 --> 
+346 --> 
+347 --> 
+348 --> 
+349 --> 
+350 --> 
+351 --> 
+352 --> 
+353 --> 
+354 --> 
+355 --> 
+356 --> 
+357 --> 
+358 --> 
+359 --> 
+360 --> 
+361 --> 
+362 --> 
+363 --> 
+364 --> 
+365 --> 
+366 --> 
+367 --> 
+368 --> 
+369 --> 
+370 --> 
+371 --> 
+372 --> 
+373 --> 
+374 --> 
+375 --> 
+376 --> 
+377 --> 
+378 --> 
+379 --> 
+380 --> 
+381 --> 
+382 --> 
+383 --> 
+384 --> 
+385 --> 
+386 --> 
+387 --> 
+388 --> 
+389 --> 
+390 --> 
+391 --> 
+392 --> 
+393 --> 
+394 --> 
+395 --> 
+396 --> 
+397 --> 
+398 --> 
+399 --> 
+400 --> 
+401 --> 
+402 --> 
+403 --> 
+404 --> 
+405 --> 
+406 --> 
+407 --> 
+408 --> 
+409 --> 

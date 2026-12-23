@@ -1,0 +1,12 @@
+TODO - ODP Presentation Export plugin
+====================================
+
+* Multi-threading the image preparation stage with QtConcurrent for huge collections.
+* Slide transitions and themes.
+* Add an option to use item properties as caption as camera model, lens, location, etc.
+* Add handbook chapter in digikam-doc ("post_processing" section, "odp_export" chapter).
+* Generate a poster image for the movie pages with VideoThumbnailer.
+* Use the video dimensions to fit the movie frames, not a fixed 16:9 area.
+* Check if the presentation applications render the movie items embedded in the
+  archive, or if a file link placed next to the presentation, as LibreOffice does
+  natively, is preferred.

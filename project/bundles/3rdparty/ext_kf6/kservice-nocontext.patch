@@ -1,0 +1,22 @@
+# std::ranges::unique() does not compile with the libstdc++ 11 headers of
+# Ubuntu 22.04: building the sized subrange it returns instantiates the
+# sentinel constraints of a const subrange, which the QList iterators do
+# not satisfy (the constraints are fixed in libstdc++ 12). Use the classic
+# std::unique() over the container iterators instead, with the same
+# result after the sort. The hunk is context free: the removed lines are
+# the only old side, each one verified byte exact on the bundle checkout,
+# so no context line can make the hunk fail.
+#
+# SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
+
+--- a/src/services/kapplicationtrader.cpp
++++ b/src/services/kapplicationtrader.cpp
+@@ -188,4 +188,4 @@
+-    const auto r = std::ranges::unique(result, [](const auto &lhs, const auto &rhs) {
+-        return lhs->desktopEntryName() == rhs->desktopEntryName();
+-    });
+-    result.erase(r.begin(), r.end());
++    result.erase(std::unique(result.begin(), result.end(), [](const auto &lhs, const auto &rhs) {
++                         return lhs->desktopEntryName() == rhs->desktopEntryName();
++                     }),
++                     result.end());
